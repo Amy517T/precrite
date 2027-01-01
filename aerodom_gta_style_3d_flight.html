@@ -1,0 +1,572 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AERODOM 2060</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#081426;color:white;
+ font-family:Arial,sans-serif;
+}
+header{
+ padding:25px;background:linear-gradient(120deg,#102b50,#087eaa);
+ display:flex;justify-content:space-between;align-items:center;
+}
+header h1{margin:0;color:#54d9ff}
+header p{margin:5px 0 0;color:#c5eaff}
+.status{background:#123d49;padding:10px;border-radius:20px}
+nav{
+ display:flex;gap:8px;padding:15px;
+ overflow-x:auto;background:#101f35;
+}
+nav button{
+ background:#1b3552;color:white;border:1px solid #315879;
+ padding:12px;border-radius:10px;cursor:pointer;white-space:nowrap
+}
+nav button.active,button:hover{background:#087eaa}
+main{max-width:1100px;margin:auto;padding:20px}
+.hero{
+ min-height:260px;border-radius:20px;padding:30px;
+ background:linear-gradient(90deg,#081426dd,#08142633),
+ url('https://images.unsplash.com/photo-1511818966892-d7d671e672a2?w=1200')
+ center/cover;
+ display:flex;flex-direction:column;justify-content:end;
+}
+h2{color:#56d9ff}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}
+.card{
+ background:#122640;padding:20px;border:1px solid #254b6b;
+ border-radius:16px;margin-bottom:15px
+}
+.card h3{margin-top:0}
+button,.action{
+ border:0;border-radius:9px;padding:11px 16px;
+ background:#0789b9;color:white;cursor:pointer;font-weight:bold
+}
+input,select{
+ width:100%;padding:12px;background:#081a2d;
+ color:white;border:1px solid #315879;border-radius:9px;margin:8px 0 15px
+}
+input[type=range]{padding:0;accent-color:#25c9ff}
+label{display:block;margin-top:12px}
+.value{color:#51dfff;font-weight:bold}
+.hidden{display:none}
+.big{font-size:32px;color:#55dfff}
+progress{width:100%;height:15px;accent-color:#20d7b0}
+footer{text-align:center;color:#8ba9c4;padding:30px}
+
+.flight-scene{position:relative;min-height:360px;overflow:hidden;border-radius:18px;border:1px solid #315879;background:linear-gradient(#62b7e8 0%,#b9e4f4 62%,#eaf7ff 63%,#d6efff 100%);margin:16px 0;color:#102b50}
+.scene-sun{position:absolute;right:9%;top:24px;width:58px;height:58px;border-radius:50%;background:#fff4b0;box-shadow:0 0 45px #fff5b8}
+.scene-cloud{position:absolute;width:105px;height:28px;background:white;border-radius:40px;opacity:.9;box-shadow:20px -12px 0 -2px white,48px 0 0 -5px white;animation:cloudDrift 18s linear infinite}
+.scene-cloud.c1{top:95px;left:-130px}.scene-cloud.c2{top:185px;left:-220px;animation-duration:25s}.scene-cloud.c3{top:48px;left:-320px;animation-duration:31s}
+@keyframes cloudDrift{to{translate:130vw 0}}
+.fly-home-wrap{position:absolute;left:50%;top:68%;transform:translate(-50%,-50%);transition:top 2s ease}
+.fly-home{position:relative;width:190px;height:145px;filter:drop-shadow(0 14px 8px #31587955);animation:homeBob 3s ease-in-out infinite}
+@keyframes homeBob{50%{translate:0 -8px}}
+.house-body{position:absolute;left:20px;top:45px;width:150px;height:65px;background:linear-gradient(135deg,#fff,#d9e9f5);border:4px solid #47718d;border-radius:9px}
+.house-roof{position:absolute;left:13px;top:12px;width:164px;height:65px;background:#17628c;clip-path:polygon(50% 0,100% 70%,93% 85%,7% 85%,0 70%)}
+.house-window{position:absolute;top:62px;width:26px;height:25px;background:#68dfff;border:3px solid #47718d;border-radius:4px}
+.house-window.w1{left:40px}.house-window.w2{left:82px}.house-window.w3{left:124px}
+.house-door{position:absolute;left:83px;top:80px;width:25px;height:30px;background:#9a744c;border:2px solid #60472e;border-radius:4px 4px 0 0}
+.house-wing{position:absolute;top:93px;width:48px;height:9px;background:#607e92;border-radius:9px}
+.house-wing.left{left:-23px}.house-wing.right{right:-23px}
+.house-thruster{position:absolute;top:101px;width:24px;height:14px;background:#1d3b55;border-radius:0 0 12px 12px}
+.house-thruster.t1{left:34px}.house-thruster.t2{right:34px}
+.engine-glow{position:absolute;top:111px;width:13px;height:33px;border-radius:50%;background:#48dfff;filter:blur(5px);opacity:0}
+.is-flying .engine-glow{opacity:1;animation:thrust .35s alternate infinite}
+@keyframes thrust{to{height:48px;opacity:.55}}
+.flight-scene.is-flying .fly-home{animation:homeBob 1.2s ease-in-out infinite}
+.scene-label{position:absolute;left:16px;top:14px;background:#ffffffc9;padding:8px 12px;border-radius:9px;font-weight:bold;color:#17415e}
+.flight-readout{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.flight-readout span{background:#0b2037;color:#8de8ff;padding:8px 12px;border-radius:9px;font-size:13px}
+
+
+#flight3DOverlay{display:none;position:fixed;inset:0;z-index:99999;overflow:hidden;background:linear-gradient(#071a38 0%,#267bb0 52%,#b6e5f6 53%,#e9f8ff 100%);color:#fff;font-family:Arial,sans-serif}
+#flight3DOverlay.active{display:block}
+#flight3DOverlay .sky-glow{position:absolute;width:240px;height:240px;border-radius:50%;right:9%;top:7%;background:#fff2b1;box-shadow:0 0 100px 35px #ffe8a0aa}
+#flight3DOverlay .cloudbank{position:absolute;inset:0;pointer-events:none}
+#flight3DOverlay .cloud3d{position:absolute;width:190px;height:48px;border-radius:50px;background:#fff;opacity:.88;filter:drop-shadow(0 8px 8px #183d5b55);box-shadow:35px -20px 0 0 #fff,75px -4px 0 -3px #fff,110px 8px 0 -7px #fff;animation:cloudFly 13s linear infinite}
+#flight3DOverlay .cloud3d:nth-child(1){top:22%;left:-300px}
+#flight3DOverlay .cloud3d:nth-child(2){top:48%;left:-450px;animation-duration:18s;transform:scale(.7)}
+#flight3DOverlay .cloud3d:nth-child(3){top:12%;left:-600px;animation-duration:22s;transform:scale(1.25)}
+@keyframes cloudFly{to{left:115%}}
+#flight3DOverlay .world-floor{position:absolute;left:-30%;width:160%;height:55%;bottom:-30%;border-radius:50% 50% 0 0;background:repeating-linear-gradient(90deg,#3c9b65 0 90px,#34885a 90px 180px);transform:perspective(500px) rotateX(58deg);box-shadow:0 -25px 70px #b8e8f7}
+#flight3DOverlay .world-floor:before{content:"";position:absolute;inset:12% 8%;background:repeating-linear-gradient(0deg,transparent 0 65px,#d3e7a044 66px 69px),repeating-linear-gradient(90deg,transparent 0 100px,#d3e7a044 101px 104px)}
+#flight3DOverlay .flight3d-house{position:absolute;left:50%;top:48%;width:300px;height:220px;transform:translate(-50%,-50%);perspective:900px;animation:houseFloat 3s ease-in-out infinite;transition:top 2s ease}
+#flight3DOverlay .house3d{position:absolute;left:50px;top:70px;width:200px;height:115px;transform-style:preserve-3d;transform:rotateX(-8deg) rotateY(-18deg);filter:drop-shadow(0 28px 18px #09233b77)}
+#flight3DOverlay .h3-front{position:absolute;width:200px;height:115px;left:0;top:0;background:linear-gradient(145deg,#fff,#b9d5e7);border:5px solid #587e98;transform:translateZ(48px);border-radius:5px}
+#flight3DOverlay .h3-side{position:absolute;left:200px;top:0;width:96px;height:115px;background:linear-gradient(90deg,#8daec4,#557f9a);border:5px solid #496b84;transform-origin:left;transform:rotateY(90deg);border-radius:3px}
+#flight3DOverlay .h3-roof{position:absolute;left:0;top:-70px;width:200px;height:75px;background:linear-gradient(135deg,#1a638e,#0a3558);clip-path:polygon(50% 0,100% 100%,0 100%);transform:translateZ(48px) scaleX(1.12)}
+#flight3DOverlay .h3-roofside{position:absolute;left:200px;top:-70px;width:96px;height:75px;background:#174d70;clip-path:polygon(0 100%,0 0,100% 100%);transform-origin:left;transform:rotateY(90deg)}
+#flight3DOverlay .h3-window{position:absolute;top:30px;width:35px;height:38px;background:linear-gradient(135deg,#b5f6ff,#28a6d0);border:5px solid #315b78;transform:translateZ(54px);box-shadow:inset 0 0 12px #fff}
+#flight3DOverlay .h3-window.w1{left:20px}.h3-window.w2{left:82px}.h3-window.w3{left:144px}
+#flight3DOverlay .h3-door{position:absolute;left:85px;top:65px;width:34px;height:48px;background:#916642;border:4px solid #5c4029;transform:translateZ(55px)}
+#flight3DOverlay .h3-wing{position:absolute;top:120px;width:105px;height:18px;background:linear-gradient(#8ca8bb,#405f76);border:2px solid #294c65;border-radius:10px;transform:rotateZ(-8deg)}
+#flight3DOverlay .h3-wing.left{left:-35px}#flight3DOverlay .h3-wing.right{right:-35px}
+#flight3DOverlay .h3-engine{position:absolute;top:145px;width:28px;height:26px;border-radius:0 0 14px 14px;background:#16364d;border:3px solid #648ba5}
+#flight3DOverlay .h3-engine.e1{left:38px}#flight3DOverlay .h3-engine.e2{right:38px}
+#flight3DOverlay .h3-flame{position:absolute;top:166px;width:19px;height:75px;border-radius:50%;background:linear-gradient(#fff,#55eaff,#168bff00);filter:blur(7px);animation:flamePulse .3s alternate infinite}
+#flight3DOverlay .h3-flame.f1{left:43px}#flight3DOverlay .h3-flame.f2{right:43px}
+@keyframes flamePulse{to{height:105px;opacity:.55}}
+@keyframes houseFloat{50%{translate:0 -12px;rotate:1deg}}
+#flight3DOverlay .flight-hud{position:absolute;left:20px;right:20px;top:18px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}
+#flight3DOverlay .hud-card{background:#071b31cc;border:1px solid #78c9ef66;border-radius:14px;padding:12px 16px;backdrop-filter:blur(8px);pointer-events:auto}
+#flight3DOverlay .hud-title{font-size:clamp(16px,2vw,24px);font-weight:800;color:#8deaff}
+#flight3DOverlay .hud-stats{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;margin-top:8px}
+#flight3DOverlay .hud-stats b{color:#fff}
+#flight3DOverlay .exit-flight{background:#e7f6ff;color:#12334e;border:0;border-radius:10px;padding:12px 16px;font-weight:bold;cursor:pointer}
+#flight3DOverlay .destination-banner{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);background:#071b31d9;border:1px solid #8deaff66;padding:12px 20px;border-radius:30px;white-space:nowrap}
+#flight3DOverlay .is-cruising .world-floor{animation:groundMove 3s linear infinite}
+@keyframes groundMove{to{background-position:0 180px}}
+@media(max-width:600px){#flight3DOverlay .flight-hud{left:10px;right:10px;top:10px;flex-direction:column}#flight3DOverlay .hud-card{padding:9px 12px}#flight3DOverlay .flight3d-house{top:58%;scale:.75}#flight3DOverlay .destination-banner{bottom:14px;font-size:12px}}
+
+</style>
+</head>
+<body>
+
+<header>
+ <div>
+  <h1>✦ AERODOM 2060</h1>
+  <p>Smart Flying Home Control</p>
+ </div>
+ <span class="status" id="status">● SYSTÈME ACTIF</span>
+</header>
+
+<nav>
+ <button class="active" onclick="show('home',this)">🏠 Accueil</button>
+ <button onclick="show('flight',this)">✈️ Vols</button>
+ <button onclick="show('rooms',this)">🛋️ Pièces</button>
+ <button onclick="show('tools',this)">⚙️ Équipements</button>
+ <button onclick="show('energy',this)">☀️ Énergie</button>
+ <button onclick="show('security',this)">🛡️ Sécurité</button>
+</nav>
+
+<main>
+
+<section id="home">
+ <div class="hero">
+  <h2>Bienvenue à bord !</h2>
+  <p>Votre maison. Votre liberté. Votre avenir.</p>
+  <p>Une maison volante intelligente et entièrement personnalisable.</p>
+ </div>
+ <h2>Tableau de bord</h2>
+ <div class="grid">
+  <div class="card"><h3>✈️ État du vol</h3><p class="big" id="flightStatus">Au sol</p></div>
+  <div class="card"><h3>📍 Destination</h3><p class="big" id="destinationStatus">Aucune</p></div>
+  <div class="card"><h3>🔋 Énergie</h3><p class="big">92%</p></div>
+  <div class="card"><h3>🌡️ Température</h3><p class="big" id="tempStatus">22°C</p></div>
+ </div>
+ <div class="card">
+  <h3>Commandes rapides</h3>
+  <button onclick="setFlight(true)">Décoller</button>
+  <button onclick="setFlight(false)">Atterrir</button>
+  <button onclick="togglePower()">Alimentation ON/OFF</button>
+ </div>
+</section>
+
+<section id="flight" class="hidden">
+ <h2>✈️ Centre de navigation</h2>
+ <div class="card">
+  <label>Destination</label>
+  <select id="destination">
+   <option>Paris</option><option>Marrakech</option>
+   <option>Tokyo</option><option>New York</option>
+   <option>Dubai</option><option>Rome</option>
+   <option>Maldives</option>
+  </select>
+  <label>Mode de vol</label>
+  <select id="mode">
+   <option>Voyage</option><option>Écologique</option>
+   <option>Panoramique</option><option>Stationnaire</option>
+   <option>Aventure</option>
+  </select>
+  <label>Vitesse : <span id="speedValue" class="value">120</span> km/h</label>
+  <input type="range" min="0" max="280" value="120"
+   oninput="speedValue.textContent=this.value">
+  <label>Altitude : <span id="altValue" class="value">1500</span> m</label>
+  <input type="range" min="0" max="3000" value="1500"
+   oninput="altValue.textContent=this.value">
+  <label><input type="checkbox" id="autopilot" checked style="width:auto"> Pilote automatique</label>
+  <button onclick="startFlight()">✈️ Lancer la simulation</button>
+  <button onclick="setFlight(false)">🛬 Atterrir</button>
+  <div class="flight-readout">
+   <span>Vitesse : <b id="liveSpeed">0 km/h</b></span>
+   <span>Altitude : <b id="liveAltitude">0 m</b></span>
+   <span>Destination : <b id="liveDestination">Aucune</b></span>
+  </div>
+  <p id="flightMessage">En attente de départ. Choisissez une destination puis lancez la simulation.</p>
+ </div>
+ <div class="flight-scene" id="flightScene">
+  <div class="scene-sun"></div>
+  <div class="scene-cloud c1"></div><div class="scene-cloud c2"></div><div class="scene-cloud c3"></div>
+  <div class="scene-label" id="sceneLabel">🏠 AERODOM — au sol</div>
+  <div class="fly-home-wrap" id="flyHome"><div class="fly-home">
+   <div class="house-roof"></div><div class="house-body"></div>
+   <div class="house-window w1"></div><div class="house-window w2"></div><div class="house-window w3"></div>
+   <div class="house-door"></div><div class="house-wing left"></div><div class="house-wing right"></div>
+   <div class="house-thruster t1"></div><div class="house-thruster t2"></div>
+   <div class="engine-glow"></div>
+  </div></div>
+ </div>
+</section>
+
+<section id="rooms" class="hidden">
+ <h2>🛋️ Aménagement des pièces</h2>
+ <div class="grid">
+  <div class="card"><h3>🛋️ Salon</h3><p>Mobilier intelligent et écrans holographiques.</p><button onclick="decorate('Salon')">Aménager</button></div>
+  <div class="card"><h3>🍳 Cuisine</h3><p>Réfrigérateur intelligent et robot cuisinier.</p><button onclick="decorate('Cuisine')">Aménager</button></div>
+  <div class="card"><h3>🛏️ Chambre</h3><p>Lits modulables et ambiance personnalisable.</p><button onclick="decorate('Chambre')">Aménager</button></div>
+  <div class="card"><h3>🎬 Cinéma</h3><p>Projection immersive en 3D.</p><button onclick="decorate('Cinéma')">Aménager</button></div>
+  <div class="card"><h3>🌿 Jardin</h3><p>Jardin suspendu et culture hydroponique.</p><button onclick="decorate('Jardin')">Aménager</button></div>
+  <div class="card"><h3>🔬 Laboratoire</h3><p>Expériences scientifiques virtuelles.</p><button onclick="decorate('Laboratoire')">Aménager</button></div>
+ </div>
+ <div class="card">
+  <h3>Personnalisation</h3>
+  <label>Température : <span id="roomTemp">22</span>°C</label>
+  <input type="range" min="16" max="30" value="22"
+   oninput="roomTemp.textContent=this.value;tempStatus.textContent=this.value+'°C'">
+  <label>Intensité lumineuse</label>
+  <input type="range" min="0" max="100" value="70">
+  <label>Volume sonore</label>
+  <input type="range" min="0" max="100" value="50">
+ </div>
+</section>
+
+<section id="tools" class="hidden">
+ <h2>⚙️ Gestion des équipements</h2>
+ <div class="grid">
+  <div class="card"><h3>🤖 Robot domestique</h3><p id="robotText">Activé</p><button onclick="toggle('robot','robotText')">ON / OFF</button></div>
+  <div class="card"><h3>🧠 Intelligence artificielle</h3><p id="aiText">Activée</p><button onclick="toggle('ai','aiText')">ON / OFF</button></div>
+  <div class="card"><h3>💡 Éclairage intelligent</h3><p id="lightText">Activé</p><button onclick="toggle('light','lightText')">ON / OFF</button></div>
+  <div class="card"><h3>📺 Hologrammes</h3><p id="holoText">Désactivés</p><button onclick="toggle('holo','holoText')">ON / OFF</button></div>
+  <div class="card"><h3>🌱 Jardin automatique</h3><p id="gardenText">Activé</p><button onclick="toggle('garden','gardenText')">ON / OFF</button></div>
+  <div class="card"><h3>❄️ Climatisation</h3><p id="climateText">Activée</p><button onclick="toggle('climate','climateText')">ON / OFF</button></div>
+ </div>
+</section>
+
+<section id="energy" class="hidden">
+ <h2>☀️ Centre énergétique</h2>
+ <div class="card">
+  <h3>Production solaire</h3>
+  <p class="big">92%</p><progress value="92" max="100"></progress>
+  <p>Indicateur fictif de démonstration.</p>
+ </div>
+ <div class="card">
+  <h3>Gestion de l'énergie</h3>
+  <label><input type="checkbox" checked style="width:auto"> Panneaux solaires</label>
+  <label><input type="checkbox" checked style="width:auto"> Batteries intelligentes</label>
+  <label><input type="checkbox" checked style="width:auto"> Économie automatique</label>
+ </div>
+</section>
+
+<section id="security" class="hidden">
+ <h2>🛡️ Centre de sécurité</h2>
+ <div class="card">
+  <h3>Protection de la maison</h3>
+  <label><input type="checkbox" checked style="width:auto"> Caméras 360°</label>
+  <label><input type="checkbox" checked style="width:auto"> Verrouillage biométrique</label>
+  <label><input type="checkbox" checked style="width:auto"> Détection d'obstacles</label>
+  <label><input type="checkbox" checked style="width:auto"> Alertes intelligentes</label>
+  <p id="securityStatus">Tous les systèmes de démonstration sont activés.</p>
+ </div>
+</section>
+
+</main>
+
+<footer>
+ AERODOM 2060 © | Projet futuriste | Version 1.0
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+let power=true;
+let flying=false;
+
+function show(id,button){
+ document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
+ document.getElementById(id).classList.remove('hidden');
+ document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+ button.classList.add('active');
+}
+
+
+
+let flight3D=null;
+let flightStartTime=0;
+let flightProgress=0;
+let flightDestinationName="Marrakech";
+
+function buildFlight3D(){
+ const canvas=document.getElementById("flight3DCanvas");
+ if(!window.THREE){
+  canvas.outerHTML='<div style="position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:30px;color:white;background:linear-gradient(#09264b,#4e9bc4)"><div><h2>Chargement du monde 3D impossible</h2><p>Vérifiez votre connexion Internet puis rechargez la page.</p></div></div>';
+  return;
+ }
+ if(flight3D){flight3D.renderer.setSize(innerWidth,innerHeight);return;}
+ const THREE=window.THREE;
+ const scene=new THREE.Scene();
+ scene.background=new THREE.Color(0x78c7f0);
+ scene.fog=new THREE.Fog(0x9bd7f0,180,850);
+ const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,1800);
+ camera.position.set(0,7,20);
+ const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+ renderer.setSize(innerWidth,innerHeight);
+ renderer.shadowMap.enabled=true;
+ renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ const hemi=new THREE.HemisphereLight(0xd8f4ff,0x496c55,1.25);scene.add(hemi);
+ const sun=new THREE.DirectionalLight(0xfff1d1,1.6);sun.position.set(-80,130,70);sun.castShadow=true;scene.add(sun);
+
+ // A fictional house-aircraft: airplane silhouette with a small home cabin.
+ const plane=new THREE.Group();scene.add(plane);
+ const white=new THREE.MeshStandardMaterial({color:0xf0f5f8,roughness:.55});
+ const blue=new THREE.MeshStandardMaterial({color:0x17658f,roughness:.45});
+ const glass=new THREE.MeshStandardMaterial({color:0x35c9f0,metalness:.25,roughness:.2});
+ const dark=new THREE.MeshStandardMaterial({color:0x28475c,roughness:.65});
+ const fuselage=new THREE.Mesh(new THREE.CylinderGeometry(.75,.95,8,16),white);
+ fuselage.rotation.x=Math.PI/2;fuselage.position.z=-.2;plane.add(fuselage);
+ const nose=new THREE.Mesh(new THREE.ConeGeometry(.75,2.5,16),blue);nose.rotation.x=-Math.PI/2;nose.position.z=-5.2;plane.add(nose);
+ const wing=new THREE.Mesh(new THREE.BoxGeometry(15,.22,2.2),blue);wing.position.set(0,-.15,.1);plane.add(wing);
+ const tailWing=new THREE.Mesh(new THREE.BoxGeometry(5,.16,1.1),blue);tailWing.position.set(0,1.1,3.1);plane.add(tailWing);
+ const fin=new THREE.Mesh(new THREE.BoxGeometry(.2,1.8,1.3),blue);fin.position.set(0,1.65,3.3);plane.add(fin);
+ // Cabin with roof, windows and door.
+ const cabin=new THREE.Mesh(new THREE.BoxGeometry(3.1,2.25,3.1),white);cabin.position.set(0,1.55,.25);plane.add(cabin);
+ const roof=new THREE.Mesh(new THREE.ConeGeometry(2.35,1.35,4),blue);roof.rotation.y=Math.PI/4;roof.position.set(0,3.25,.25);plane.add(roof);
+ for(let x of [-1.58,1.58]){
+  const win=new THREE.Mesh(new THREE.BoxGeometry(.06,.7,1.0),glass);win.position.set(x,1.7,.25);plane.add(win);
+ }
+ const frontWin=new THREE.Mesh(new THREE.BoxGeometry(1.1,.65,.06),glass);frontWin.position.set(0,2,-1.32);plane.add(frontWin);
+ const door=new THREE.Mesh(new THREE.BoxGeometry(.55,1.25,.07),dark);door.position.set(.9,1.1,-1.34);plane.add(door);
+ for(let x of [-5.3,5.3]){
+  const engine=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,1.25,14),dark);engine.rotation.x=Math.PI/2;engine.position.set(x,-.25,1.2);plane.add(engine);
+  const glow=new THREE.Mesh(new THREE.ConeGeometry(.34,2.8,12),new THREE.MeshBasicMaterial({color:0x45dfff,transparent:true,opacity:.65}));
+  glow.rotation.x=Math.PI/2;glow.position.set(x,-.25,3.15);plane.add(glow);
+ }
+ plane.position.set(0,18,0);
+
+ // Endless ocean and patchwork islands move toward the camera to create forward flight.
+ const ocean=new THREE.Mesh(new THREE.PlaneGeometry(2400,2400),new THREE.MeshStandardMaterial({color:0x277eaa,roughness:.9}));
+ ocean.rotation.x=-Math.PI/2;ocean.position.y=-22;scene.add(ocean);
+ const landMat=[0x559b68,0x6ba96f,0x9aa76b,0x478d68].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:1}));
+ const land=[];
+ for(let i=0;i<48;i++){
+  const g=new THREE.Group();
+  const w=THREE.MathUtils.randFloat(12,38),d=THREE.MathUtils.randFloat(14,48);
+  const base=new THREE.Mesh(new THREE.CylinderGeometry(w*.7,w,d*.18,7),landMat[i%landMat.length]);
+  base.scale.z=d/w;base.position.y=-17;g.add(base);
+  // Small clusters of trees/buildings make the ground feel like a game world.
+  for(let j=0;j<8;j++){
+   const h=THREE.MathUtils.randFloat(2,9);
+   const block=new THREE.Mesh(new THREE.BoxGeometry(2,h,2),new THREE.MeshStandardMaterial({color:i%3===0?0xc6b58a:0x47765a}));
+   block.position.set(THREE.MathUtils.randFloat(-w*.65,w*.65),-17+h/2,THREE.MathUtils.randFloat(-d*.65,d*.65));g.add(block);
+  }
+  g.position.set(THREE.MathUtils.randFloatSpread(500),0,-i*48-30);
+  scene.add(g);land.push(g);
+ }
+ const clouds=[];
+ for(let i=0;i<38;i++){
+  const group=new THREE.Group();
+  const mat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1});
+  for(let j=0;j<5;j++){
+   const puff=new THREE.Mesh(new THREE.SphereGeometry(THREE.MathUtils.randFloat(3,7),10,8),mat);
+   puff.position.set(j*5,THREE.MathUtils.randFloat(-1,2),THREE.MathUtils.randFloat(-2,2));group.add(puff);
+  }
+  group.position.set(THREE.MathUtils.randFloatSpread(250),THREE.MathUtils.randFloat(10,65),-i*65-50);
+  scene.add(group);clouds.push(group);
+ }
+
+ // Build a recognizable destination skyline based on the city selected in Vols.
+ const city=new THREE.Group();scene.add(city);city.position.set(0,-20,-180);
+ const cityMats=[0xe7e4dc,0xd2dce7,0xb7cbd8,0xd7b78b].map(c=>new THREE.MeshStandardMaterial({color:c}));
+ const selected=flightDestinationName;
+ for(let i=0;i<65;i++){
+  const w=THREE.MathUtils.randFloat(5,13),h=THREE.MathUtils.randFloat(10,65),d=THREE.MathUtils.randFloat(5,12);
+  const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),cityMats[i%cityMats.length]);
+  b.position.set(THREE.MathUtils.randFloat(-150,150),h/2,THREE.MathUtils.randFloat(-20,25));city.add(b);
+ }
+ const landmarkMat=new THREE.MeshStandardMaterial({color:0xe9d6ad,roughness:.8});
+ const accentMat=new THREE.MeshStandardMaterial({color:0x253b58,metalness:.35,roughness:.3});
+ function tower(x,z,w,h,d,mat=landmarkMat){
+  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,h/2,z);city.add(m);return m;
+ }
+ if(selected==="Paris"){
+  // Eiffel Tower silhouette and a river-side city.
+  const legs=new THREE.Mesh(new THREE.ConeGeometry(19,82,4),accentMat);legs.scale.set(.75,1,.55);legs.position.set(-42,41,0);city.add(legs);
+  tower(-42,0,15,4,15,accentMat);tower(-42,0,9,4,9,accentMat);
+ }else if(selected==="Marrakech"){
+  tower(-35,0,22,28,18,landmarkMat);
+  const minaret=new THREE.Mesh(new THREE.BoxGeometry(9,34,9),new THREE.MeshStandardMaterial({color:0xb87942}));minaret.position.set(-35,45,0);city.add(minaret);
+  const top=new THREE.Mesh(new THREE.ConeGeometry(7,12,4),new THREE.MeshStandardMaterial({color:0x397b61}));top.position.set(-35,68,0);city.add(top);
+  for(let i=0;i<12;i++){const palm=new THREE.Group();const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.5,.8,12,6),landmarkMat);trunk.position.y=6;palm.add(trunk);for(let j=0;j<6;j++){const leaf=new THREE.Mesh(new THREE.ConeGeometry(1.4,10,5),new THREE.MeshStandardMaterial({color:0x277b50}));leaf.position.set(Math.cos(j*Math.PI/3)*4,12+Math.sin(j*Math.PI/3)*2,Math.sin(j*Math.PI/3)*4);leaf.rotation.z=Math.PI/2; palm.add(leaf);}palm.position.set(THREE.MathUtils.randFloat(-120,120),-18,THREE.MathUtils.randFloat(-20,30));city.add(palm);}
+ }else if(selected==="Tokyo"){
+  tower(-40,0,18,95,18,accentMat);tower(0,0,12,72,12,new THREE.MeshStandardMaterial({color:0xe34b65}));tower(45,0,20,110,20,accentMat);
+  for(let i=0;i<12;i++)tower(THREE.MathUtils.randFloat(-120,120),THREE.MathUtils.randFloat(-15,15),5,THREE.MathUtils.randFloat(35,75),5,new THREE.MeshStandardMaterial({color:0x4b8fbd}));
+ }else if(selected==="New York"){
+  tower(-45,0,25,110,22,accentMat);tower(0,0,28,78,24);tower(48,0,22,125,20,accentMat);
+  const spire=new THREE.Mesh(new THREE.ConeGeometry(3,28,8),accentMat);spire.position.set(-45,124,0);city.add(spire);
+ }else if(selected==="Dubai"){
+  tower(0,0,18,170,18,accentMat);
+  const spire=new THREE.Mesh(new THREE.ConeGeometry(8,55,8),accentMat);spire.position.set(0,280/2,0);city.add(spire);
+  tower(-55,0,25,85,25);tower(55,0,105,55,22);
+ }else if(selected==="Rome"){
+  // Colosseum-inspired oval landmark.
+  const col=new THREE.Mesh(new THREE.CylinderGeometry(35,35,22,24,1,true),landmarkMat);col.scale.z=.72;col.position.set(-45,11,0);city.add(col);
+  for(let i=0;i<18;i++){const arch=new THREE.Mesh(new THREE.BoxGeometry(3,9,2),accentMat);const a=i*Math.PI/9;arch.position.set(-45+Math.cos(a)*35,10,Math.sin(a)*25);city.add(arch);}
+ }else if(selected==="Maldives"){
+  const seaMat=new THREE.MeshStandardMaterial({color:0x27b9c0,roughness:.3});
+  const island=new THREE.Mesh(new THREE.CylinderGeometry(85,90,5,32),new THREE.MeshStandardMaterial({color:0xd8c18c}));island.scale.z=.55;island.position.set(0,-18,0);city.add(island);
+  const lagoon=new THREE.Mesh(new THREE.CylinderGeometry(52,55,2,32),seaMat);lagoon.scale.z=.55;lagoon.position.set(0,-14,0);city.add(lagoon);
+  for(let i=0;i<16;i++)tower(THREE.MathUtils.randFloat(-70,70),THREE.MathUtils.randFloat(-15,15),5,THREE.MathUtils.randFloat(5,12),5,new THREE.MeshStandardMaterial({color:0xf5eee0}));
+ }
+ city.visible=false;
+
+ const clock=new THREE.Clock();
+ flight3D={scene,camera,renderer,plane,land,clouds,city,clock};
+ window.addEventListener("resize",resizeFlight3D);
+ animateFlight3D();
+}
+function resizeFlight3D(){
+ if(!flight3D)return;
+ flight3D.camera.aspect=innerWidth/innerHeight;
+ flight3D.camera.updateProjectionMatrix();
+ flight3D.renderer.setSize(innerWidth,innerHeight);
+}
+function animateFlight3D(){
+ if(!flight3D || !document.getElementById("flight3DOverlay").classList.contains("active"))return;
+ requestAnimationFrame(animateFlight3D);
+ const f=flight3D,dt=Math.min(f.clock.getDelta(),.05);
+ const elapsed=(performance.now()-flightStartTime)/1000;
+ flightProgress=Math.min(100,elapsed/55*100);
+ document.getElementById("hudProgress").textContent=Math.floor(flightProgress)+"%";
+ f.plane.position.y=18+Math.sin(elapsed*1.5)*1.2;
+ f.plane.position.x=Math.sin(elapsed*.22)*3;
+ f.plane.rotation.z=Math.sin(elapsed*.45)*.035;
+ f.plane.rotation.x=Math.sin(elapsed*.3)*.018;
+ f.camera.position.x+=(f.plane.position.x*.35-f.camera.position.x)*.025;
+ f.camera.position.y+=(f.plane.position.y+5-f.camera.position.y)*.025;
+ f.camera.lookAt(f.plane.position.x,17,-28);
+ const shift=dt*34;
+ f.land.forEach(o=>{o.position.z+=shift;if(o.position.z>30)o.position.z-=48*48;});
+ f.clouds.forEach(o=>{o.position.z+=shift*.8;if(o.position.z>40)o.position.z-=65*38;});
+ f.city.visible=flightProgress>55;
+ f.city.position.z=Math.min(0,f.city.position.z+dt*7.3);
+ f.renderer.render(f.scene,f.camera);
+ if(flightProgress>=100){
+  // Final approach: lower the aircraft, show the arrival, and stop the loop.
+  f.plane.position.y=5;
+  f.plane.rotation.x=0;
+  f.plane.rotation.z=0;
+  f.city.visible=true;
+  f.city.position.z=0;
+  document.getElementById("arrivalToast").style.display="block";
+  document.getElementById("arrivalToast").textContent="🛬 Bienvenue à "+flightDestinationName+" ! AERODOM a atterri.";
+  document.getElementById("hudDestination").textContent="🏁 Arrivée à "+flightDestinationName;
+  document.getElementById("hudProgress").textContent="100% · AU SOL";
+  return;
+ }
+}
+
+
+function open3DFlight(){
+ const overlay=document.getElementById("flight3DOverlay");
+ overlay.classList.add("active");
+ const sliders=document.querySelectorAll("#flight input[type=range]");
+ flightDestinationName=document.getElementById("destination").value;
+ document.getElementById("hudSpeed").textContent=sliders[0].value+" km/h";
+ document.getElementById("hudAltitude").textContent=sliders[1].value+" m";
+ document.getElementById("hudDestination").textContent="✈️ Vol vers "+flightDestinationName+" · "+document.getElementById("mode").value;
+ document.getElementById("arrivalToast").style.display="none";
+ flightStartTime=performance.now();flightProgress=0;
+ document.body.style.overflow="hidden";
+ if(overlay.requestFullscreen){overlay.requestFullscreen().catch(()=>{});}
+ buildFlight3D();
+}
+function close3DFlight(){
+ const overlay=document.getElementById("flight3DOverlay");
+ overlay.classList.remove("active");
+ if(document.fullscreenElement && document.exitFullscreen){document.exitFullscreen().catch(()=>{});}
+ document.body.style.overflow="";
+}
+
+function setFlight(value){
+ if(value && !power){alert("Activez d'abord l'alimentation générale !");return;}
+ flying=value;
+ flightStatus.textContent=value?"En vol":"Au sol";
+ status.textContent=power?"● SYSTÈME ACTIF":"● HORS TENSION";
+ document.getElementById("flightScene").classList.toggle("is-flying",value);
+ const sliders=document.querySelectorAll("#flight input[type=range]");
+ const altitude=value?Number(sliders[1].value):0;
+ const speed=value?Number(sliders[0].value):0;
+ document.getElementById("liveSpeed").textContent=speed+" km/h";
+ document.getElementById("liveAltitude").textContent=altitude+" m";
+ document.getElementById("flyHome").style.top=value?Math.max(24,47-altitude/100)+"%":"68%";
+ document.getElementById("sceneLabel").textContent=value?"✈️ AERODOM — en vol":"🏠 AERODOM — au sol";
+ flightMessage.textContent=value?"Décollage simulé ! La maison est en vol.":"Atterrissage simulé terminé. La maison est au sol.";
+ if(value){open3DFlight();}else{document.getElementById("liveDestination").textContent="Aucune";close3DFlight();}
+}
+function startFlight(){
+ if(!power){alert("Activez d'abord l'alimentation générale !");return;}
+ const dest=document.getElementById("destination").value;
+ const selectedMode=document.getElementById("mode").value;
+ destinationStatus.textContent=dest;
+ document.getElementById("liveDestination").textContent=dest;
+ setFlight(true);
+ flightMessage.textContent="✈️ Simulation 3D en cours : AERODOM se dirige vers "+dest+" en mode "+selectedMode+". (Simulation fictive)";
+}
+
+function togglePower(){
+ power=!power;
+ status.textContent=power?"● SYSTÈME ACTIF":"● HORS TENSION";
+ status.style.color=power?"#66ffbb":"#ff7777";
+ if(!power)setFlight(false);
+}
+
+function decorate(room){
+ alert("Aménagement de la pièce : "+room+
+ "\nConfiguration ouverte ! Personnalisez la température, la lumière et le volume sonore.");
+}
+
+const equipment={
+ robot:"robotText",ai:"aiText",light:"lightText",
+ holo:"holoText",garden:"gardenText",climate:"climateText"
+};
+
+function toggle(key,id){
+ const el=document.getElementById(id);
+ const active=el.dataset.active!=="true";
+ el.dataset.active=active;
+ el.textContent=active?"Activé":"Désactivé";
+}
+
+</script>
+
+<div id="flight3DOverlay" aria-label="Simulation 3D de la maison volante">
+ <canvas id="flight3DCanvas" style="position:absolute;inset:0;width:100%;height:100%;display:block"></canvas>
+ <div class="flight3d-house" id="flight3DHouse" style="display:none">
+  <div class="house3d">
+   <div class="h3-side"></div><div class="h3-roofside"></div>
+   <div class="h3-front"></div><div class="h3-roof"></div>
+   <div class="h3-window w1"></div><div class="h3-window w2"></div><div class="h3-window w3"></div>
+   <div class="h3-door"></div>
+   <div class="h3-wing left"></div><div class="h3-wing right"></div>
+   <div class="h3-engine e1"></div><div class="h3-engine e2"></div>
+   <div class="h3-flame f1"></div><div class="h3-flame f2"></div>
+  </div>
+ </div>
+ <div class="flight-hud">
+  <div class="hud-card"><div class="hud-title">✦ AERODOM 2060 · FLIGHT VIEW</div>
+   <div class="hud-stats"><span>Vitesse <b id="hudSpeed">120 km/h</b></span><span>Altitude <b id="hudAltitude">1500 m</b></span><span>Énergie <b id="hudEnergy">92%</b></span><span>Trajet <b id="hudProgress">0%</b></span></div>
+  </div>
+  <button class="exit-flight" onclick="close3DFlight()">✕ Retour au tableau de bord</button>
+ </div>
+ <div class="destination-banner" id="hudDestination">✈️ Trajet en préparation</div>
+ <div id="arrivalToast" style="display:none;position:absolute;left:50%;top:24%;transform:translateX(-50%);background:#071b31dd;border:1px solid #8deaff;padding:14px 22px;border-radius:14px;font-weight:bold">🏁 Destination atteinte !</div>
+</div>
+
+</body>
+</html>
+
+
